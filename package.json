@@ -1,0 +1,15 @@
+{
+  "name": "underfang-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.1",
+    "astro": "^7.4.13",
+    "starlight-theme-vintage": "^0.3.0"
+  }
+}
