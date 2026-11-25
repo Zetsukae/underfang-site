@@ -95,6 +95,16 @@ main .content-panel:first-child h1 {
 
 .site-title {
   position: relative;
+  gap: 0.5rem;
+}
+
+.site-title::after {
+  content: 'Wiki';
+  align-self: center;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
+  line-height: 1;
 }
 
 .site-title img {
