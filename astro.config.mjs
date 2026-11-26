@@ -6,7 +6,7 @@ export default defineConfig({
   site: 'https://underfang.com',
   integrations: [
     starlight({
-      title: 'Underfang',
+      title: 'Underfang Wiki',
       logo: {
         dark: './public/logo.png',
         light: './public/logo-light.png',
@@ -14,6 +14,12 @@ export default defineConfig({
         replacesTitle: true,
       },
       customCss: ['./src/styles/custom.css'],
+      head: [
+        {
+          tag: 'script',
+          attrs: { src: '/header-scroll.js', defer: true },
+        },
+      ],
       sidebar: [
         {
           label: 'Underfang',

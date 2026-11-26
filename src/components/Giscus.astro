@@ -1,3 +1,137 @@
+<aside class="right-sidebar community-comment-panel" aria-label="Recent comments" aria-hidden="true">
+  <div class="right-sidebar-panel sl-hidden lg:sl-block">
+    <div class="sl-container">
+      <h2>Recent comments</h2>
+      <ul class="community-comment-list"></ul>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  const commentPanel = document.querySelector('.community-comment-panel');
+  const commentList = commentPanel?.querySelector('.community-comment-list');
+  const giscusRepo = 'Zetsukae/underfang-site';
+  let commentsLoading = false;
+  let discussionUrl;
+  let commentsSignature;
+  let giscusCommentCount;
+
+  async function refreshDiscussionComments() {
+    if (!discussionUrl || commentsLoading) return;
+
+    const parsedUrl = new URL(discussionUrl);
+    const discussionMatch = parsedUrl.pathname.match(
+      /^\/Zetsukae\/underfang-site\/discussions\/(\d+)\/?$/i,
+    );
+    if (parsedUrl.hostname !== 'github.com' || !discussionMatch || !commentList || !commentPanel) return;
+
+    commentsLoading = true;
+    try {
+      const response = await fetch(
+        `https://api.github.com/repos/${giscusRepo}/discussions/${discussionMatch[1]}/comments?per_page=100&_=${Date.now()}`,
+        { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' },
+      );
+      if (!response.ok) {
+        throw new Error(`GitHub comments request failed with status ${response.status}`);
+      }
+
+      const comments = await response.json();
+      if (!Array.isArray(comments)) {
+        throw new Error('GitHub comments response was not a list');
+      }
+
+      const recentComments = comments
+        .filter((comment) => comment.user?.login && comment.html_url)
+        .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+        .slice(0, 5);
+      const nextSignature = recentComments
+        .map((comment) => `${comment.id}:${comment.body ?? ''}`)
+        .join('|');
+
+      if (nextSignature === commentsSignature) return;
+
+      const nextItems = recentComments.map((comment) => {
+        const item = document.createElement('li');
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        const author = document.createElement('span');
+        const excerpt = document.createElement('span');
+        const body = document.createElement('a');
+        const text = String(comment.body ?? '').replace(/\s+/g, ' ').trim();
+
+        details.className = 'community-comment-entry';
+        summary.setAttribute('aria-label', `${comment.user.login}: ${text}`);
+        author.className = 'community-comment-author';
+        author.textContent = `${comment.user.login}: `;
+        excerpt.className = 'community-comment-excerpt';
+        excerpt.textContent = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+        body.className = 'community-comment-body';
+        body.href = comment.html_url;
+        body.target = '_blank';
+        body.rel = 'noopener noreferrer';
+        body.textContent = String(comment.body ?? '');
+
+        summary.append(author, excerpt);
+        details.append(summary, body);
+        item.append(details);
+        return item;
+      });
+
+      if (commentsSignature !== undefined) {
+        commentList.classList.add('is-updating');
+        await new Promise((resolve) => setTimeout(resolve, 180));
+      }
+
+      commentList.replaceChildren(...nextItems);
+      commentsSignature = nextSignature;
+
+      if (recentComments.length > 0) {
+        commentPanel.dataset.loaded = '';
+        commentPanel.setAttribute('aria-hidden', 'false');
+      } else {
+        delete commentPanel.dataset.loaded;
+        commentPanel.setAttribute('aria-hidden', 'true');
+      }
+
+      requestAnimationFrame(() => commentList.classList.remove('is-updating'));
+    } finally {
+      commentsLoading = false;
+    }
+  }
+
+  function refreshWithErrorHandling() {
+    refreshDiscussionComments().catch((error) => {
+      console.error('Unable to load recent community comments.', error);
+    });
+  }
+
+  window.setInterval(() => {
+    if (!document.hidden) refreshWithErrorHandling();
+  }, 60_000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshWithErrorHandling();
+  });
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== 'https://giscus.app') return;
+
+    const giscusFrame = document.querySelector('iframe.giscus-frame');
+    if (event.source !== giscusFrame?.contentWindow) return;
+
+    const discussion = event.data?.giscus?.discussion;
+    if (!discussion?.url) return;
+
+    discussionUrl = discussion.url;
+    const commentCountChanged =
+      typeof discussion.totalCommentCount === 'number' &&
+      discussion.totalCommentCount !== giscusCommentCount;
+    giscusCommentCount = discussion.totalCommentCount;
+
+    if (commentCountChanged) refreshWithErrorHandling();
+  });
+</script>
+
 <script
   is:inline
   src="https://giscus.app/client.js"
@@ -9,7 +143,7 @@
   data-term="community-chat"
   data-strict="0"
   data-reactions-enabled="1"
-  data-emit-metadata="0"
+  data-emit-metadata="1"
   data-input-position="top"
   data-theme="dark_dimmed"
   data-lang="en"
