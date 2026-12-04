@@ -62,6 +62,7 @@ var MODELS   # What a scene puts in the world by itself. Loaded in the backgroun
 var CHECKPOINTS: Array[String]   # Scenes the game can be resumed from.
 var current := ""
 var busy := false
+var curtain := false   # True from the moment a place fades out until the next one fades in.
 var _fade: ColorRect
 var _spider := TextureRect.new()
 var _walk := AtlasTexture.new()
@@ -427,6 +428,8 @@ var found := 0
 var lost := 0
 var _busy := false
 var _talk := 0.0
+var _told := 0
+var _spoke: Array[Figure] = []
 ```
 
 ```gdscript wrap
@@ -435,6 +438,7 @@ _enter_tree() -> void
 start() -> void
 _place_pc() -> void
 _use_pc() -> void
+_answer(f: Figure) -> Array   # What one of the people says. Whoever you ask first has the first thing to say.
 _first_run() -> void
 _errands() -> void   # Until you touch the PC they are just people with somewhere to be.
 _drive(id: String, at: Vector3) -> void
@@ -876,6 +880,8 @@ var player: Player
 var model: Node3D
 var body: ShaderMaterial
 var errand := Vector3.INF   # Somewhere to stroll to, looked at or not.
+var listening := false   # True while the player talks to them.
+var _turn := INF   # which way to turn to while standing
 var _path := PackedVector3Array()
 var _think := 0.0
 var _sting := 0.0
@@ -892,6 +898,8 @@ _ready() -> void
 static dress(m: Node3D, color := Color(0.78, 0.76, 0.74), unlit := 0.0) -> ShaderMaterial   # The model has no skeleton: its shader does the walking.
 paint(color: Color) -> void   # Paints the whole figure one flat colour.
 seen() -> bool
+talks(answer: Callable) -> void   # Lets the player talk to them. `answer` returns the lines, written like the ones of UI.say.
+_talk(answer: Callable) -> void   # They finish their step and turn to you. Afterwards they go back to what they were doing.
 stroll(to: Vector3) -> void
 _process(delta: float) -> void
 _walk(goal: Vector3, fast: float, delta: float) -> void
@@ -1565,8 +1573,8 @@ _unhandled_input(event: InputEvent) -> void
 _refresh_hud() -> void
 is_blocking() -> bool
 set_gameplay(on: bool) -> void
-free_mouse(on: bool) -> void
-_refresh_mouse() -> void
+free_mouse(on: bool) -> void   # A menu asks for the pointer with true, and gives it back with false.
+refresh_mouse() -> void   # The pointer only shows when there is something to click.
 clear() -> void   # Removes every pop-up. Called on each scene change; anything awaiting them is dropped.
 open(box: Control, pause := true) -> Variant   # Opens a pop-up that has a `done(result)` signal and waits for it.
 prompt(text: String) -> void
@@ -1612,6 +1620,18 @@ static var ALL
 # functions
 static title(id: String) -> String
 static text(id: String) -> String
+```
+
+### `game/story/people.gd`  **People**
+
+What the faceless people of the city say when you talk to them, in this order.
+
+```gdscript wrap
+# values
+static var NOBODY   # On your first visit.
+static var WARNING   # When some of them have started to follow you.
+static var SOMEBODY   # On your last visit.
+static var AGAIN   # When you ask the same one again: on your first visit, and on your last.
 ```
 
 ### `game/story/thoughts.gd`  **Thoughts**
