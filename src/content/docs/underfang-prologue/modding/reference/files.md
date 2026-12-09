@@ -36,6 +36,7 @@ To replace one, put yours in `replace/` followed by the path shown here, with th
 | `simple_ui_button_96_0.png` | 96 x 32 |
 | `simple_ui_button_96_down_0.png` | 96 x 32 |
 | `simple_ui_button_96_pressed_0.png` | 96 x 32 |
+| `star.png` | 32 x 32 |
 | `tren_brain_left.png` | 679 x 211 |
 | `underfang-logo.png` | 1024 x 252 |
 
@@ -67,11 +68,13 @@ To replace one, put yours in `replace/` followed by the path shown here, with th
 | `alien.mp3` | 10.5 seconds |
 | `bell.mp3` | 1.8 seconds |
 | `breath.mp3` | 11.0 seconds |
+| `clicked.mp3` | 2.1 seconds |
 | `data.mp3` | 19.4 seconds |
 | `fall.mp3` | 1.1 seconds |
 | `fall_punch.mp3` | 2.1 seconds |
 | `fall_wind.mp3` | 1.4 seconds |
 | `jumpscare.mp3` | 4.0 seconds |
+| `select.mp3` | 2.3 seconds |
 | `step.mp3` | 0.5 seconds |
 | `sudden.mp3` | 8.8 seconds |
 | `what.mp3` | 13.8 seconds |

@@ -45,6 +45,25 @@ static _text(code: String) -> String
 static _names() -> Dictionary
 ```
 
+### `game/core/discord.gd`  **Discord**
+
+Autoload "Discord": shows the game on the player's Discord profile for as long as it runs.
+
+```gdscript wrap
+# values
+static var APP := "1536023242077376585"
+static var STATE := "Dreaming. . ."
+static var PIPE := "\\\\?\\pipe\\discord-ipc-%d"   # Discord listens here on Windows.
+var _pipe: FileAccess
+```
+
+```gdscript wrap
+# functions
+_ready() -> void
+_connect() -> bool
+_send(kind: int, what: Dictionary) -> void   # In one piece: some Discord apps hang up when a message arrives in parts.
+```
+
 ### `game/core/flow.gd`  **Flow**
 
 Autoload "Flow": the storyboard. Every scene calls Flow.finish() when it is done;
@@ -63,6 +82,7 @@ var CHECKPOINTS: Array[String]   # Scenes the game can be resumed from.
 var current := ""
 var busy := false
 var curtain := false   # True from the moment a place fades out until the next one fades in.
+var leaving := false   # True while a place fades out. Nothing in it may start to talk any more.
 var _fade: ColorRect
 var _spider := TextureRect.new()
 var _walk := AtlasTexture.new()
@@ -129,6 +149,7 @@ var _gain := 1.0
 var _held := {}
 var _menu := Node.new()   # Menu sounds live here, so pausing the game does not cut them off.
 var _last_menu := 0
+var _blip: AudioStreamPlayer
 var _drone := AudioStreamPlayer.new()
 var _drone_level := 0.0
 var _tension := 0.0
@@ -204,6 +225,7 @@ finish_run2() -> void
 begin_true_run() -> void
 unlock_last_act() -> void
 wipe_everything() -> Dictionary
+stars() -> int   # One for every time the game was finished.
 remember(id: String) -> bool
 add_note(id: String) -> void
 free_points() -> int
@@ -1302,6 +1324,7 @@ done(result: Variant)
 ```gdscript wrap
 # values
 static var ABOUT
+static var STARS := 7   # As many fit next to the title. After that they are counted.
 var _list := Kit.column(0)
 var _page := Control.new()
 var _self: VBoxContainer
@@ -1311,6 +1334,7 @@ var _turn: Tween
 ```gdscript wrap
 # functions
 _ready() -> void
+_stars(row: Control) -> void
 _at(stage: Control, c: Control, r: Rect2) -> void
 _exit_tree() -> void
 _entry(title: String, text: String, machine: bool) -> void
@@ -1556,6 +1580,7 @@ var _notices := Kit.column(6)   # Like _toast, but also seen in menus.
 var _stamina := Kit.stage()
 var _segments: Array[StyleBoxFlat] = []
 var _whisper := Kit.label("", 38)
+var _whispering: Tween
 var _modals := Control.new()
 var _debug := Kit.label("isDebug=true", 12, Color(0.72, 0.72, 0.72, 0.65), Kit.plain())
 ```
